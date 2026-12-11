@@ -250,6 +250,8 @@ class MainWindow(QtWidgets.QMainWindow):
         samples_box.addWidget(self.samples_slider)
         samples_box.addWidget(self.samples_value)
 
+        self.max_nearby_points = 100000
+
         self.nearby_points_slider = QtWidgets.QSlider(QtCore.Qt.Horizontal)
         self.nearby_points_slider.setRange(0, 1000)
         self.nearby_points_slider.valueChanged.connect(self._on_nearby_points_changed)
@@ -925,22 +927,20 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def _nearby_points_from_slider(self) -> int:
         raw = self.nearby_points_slider.value()
-        if raw <= 0:
-            return 0
         t = raw / 1000.0
         log_min = math.log10(1)
-        log_max = math.log10(1000)
+        log_max = math.log10(self.max_nearby_points)
         value = 10 ** (log_min + t * (log_max - log_min))
-        return int(max(1, min(1000, round(value))))
+        return int(max(0, min(self.max_nearby_points, round(value))))
 
     def _set_nearby_points_slider(self, points: int) -> None:
-        points = int(max(0, min(1000, points)))
+        points = int(max(0, points))
         if points == 0:
             self.nearby_points_slider.setValue(0)
             self.nearby_points_value.setText("0")
             return
         log_min = math.log10(1)
-        log_max = math.log10(1000)
+        log_max = math.log10(self.max_nearby_points)
         t = (math.log10(points) - log_min) / (log_max - log_min)
         self.nearby_points_slider.setValue(int(round(t * 1000)))
         self.nearby_points_value.setText(f"{points}")
